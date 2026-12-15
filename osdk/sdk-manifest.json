@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-air-crew-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAirCrew",
+  "ontologySha256": "27a71e75ae8aca7620a55aff1790dd78c3c6457b04c06132c785bf02d8198175",
+  "ontologyMetadataSha256": "9ca5c960e66fe32cd15094835397b336ce281e0217d622bf96e945ac340500f8",
+  "sdkTreeSha256": "781c819660d29a447b7af773de028ef9efd3356242861d76a180de194bf0f26a",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "a555dba54ea4d15c78122f84974624bc0534e8f44656669b807ef8b8b20cbc2f"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "ba500943545be78428d1ee751adff29857969d48ee562f18dfdfd208b9d6a27f"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "1e3f66cf486a2f978a8a42c264dd8693dcb85649d53134d1a9dcdf519bff94da"
+    },
+    {
+      "path": "sdk/ontology/actions/assignCrewToDuty.ts",
+      "sha256": "342e602f85e8d882cd7287afdb9b8f41233cf0e60d0b060a14f8b4227e40ac69"
+    },
+    {
+      "path": "sdk/ontology/actions/buildCrewPairing.ts",
+      "sha256": "8de6d151a08dd0eeae6b786c61ba7ac78de6aea40cf0dba17f91af966d1bec82"
+    },
+    {
+      "path": "sdk/ontology/actions/logDutyTime.ts",
+      "sha256": "8edf4445706bd20db2d1b2445907302d04e7f29961d99b24a9d640d640bee3cb"
+    },
+    {
+      "path": "sdk/ontology/actions/publishCrewRoster.ts",
+      "sha256": "2ae09c0a892c19baf68f98871862aa0f41a7a6318316baae0bd91007153cff9f"
+    },
+    {
+      "path": "sdk/ontology/actions/trackQualificationRenewal.ts",
+      "sha256": "c537afc01503d14cbb92ba0dedd192385f83165f0393e619cf976a8320f7c447"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fd957bffc345772a4ff10c8f72bf8cfc97281d12789b14a71ec0293b1f564529"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "6bc2798a97a4c82b907ad9b45fe5332d85aa1084061095bea7567b5f55e2f833"
+    },
+    {
+      "path": "sdk/ontology/objects/CrewMember.ts",
+      "sha256": "51ab550d42dee36838a23740a87a521ceee7c4f343b780537917b850bbb51170"
+    },
+    {
+      "path": "sdk/ontology/objects/CrewPairing.ts",
+      "sha256": "e81d6685b6f76f294312c2eba5e654cac746268d11e12c8ee2e2266dc5f13c64"
+    },
+    {
+      "path": "sdk/ontology/objects/DutyTimeLog.ts",
+      "sha256": "57a3cdcd8d9190360af51b0d8e8f496a33ec971500506504808d2a9b7c28386e"
+    },
+    {
+      "path": "sdk/ontology/objects/FlightDuty.ts",
+      "sha256": "d3bf4336f7c865028a223a1e15249bf5dedd6d83b6eeea6677d0a0cfe2eeedf5"
+    },
+    {
+      "path": "sdk/ontology/objects/QualificationRecord.ts",
+      "sha256": "87afa8834e1ab2c1060797535a787d5d309999a19e15d5e650d734f740220652"
+    },
+    {
+      "path": "sdk/ontology/objects/RosterPublication.ts",
+      "sha256": "d711aa3f4ca3d2370a94e436ae33a08148b4d6e6c3d9a1d8a1af502792be335f"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
