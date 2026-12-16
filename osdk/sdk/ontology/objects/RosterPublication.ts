@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FlightDuty } from './FlightDuty.js';
+import type { CrewPairing } from './CrewPairing.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,43 +17,50 @@ import type {
 
 export namespace RosterPublication {
   export type PropertyKeys =
-    | 'coverageEnd'
-    | 'coverageStart'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'effectivePeriodEnd'
+    | 'effectivePeriodStart'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFinal'
+    | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publicationDate'
-    | 'totalCrewAssigned'
-    | 'totalDutiesScheduled'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly scheduledDuties: FlightDuty.ObjectSet;
+    readonly coveredPairings: CrewPairing.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoverageEnd'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coverageEnd: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoverageStart'
-     */
-    readonly coverageStart: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectivePeriodEnd'
+     */
+    readonly effectivePeriodEnd: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectivePeriodStart'
+     */
+    readonly effectivePeriodStart: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +88,15 @@ export namespace RosterPublication {
     /**
      *   property status: active
      *
-     *   display name: 'IsFinal'
+     *   display name: 'IsPublished'
      */
-    readonly isFinal: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +106,9 @@ export namespace RosterPublication {
     /**
      *   property status: active
      *
-     *   display name: 'TotalCrewAssigned'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalCrewAssigned: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalDutiesScheduled'
-     */
-    readonly totalDutiesScheduled: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface RosterPublication extends $ObjectTypeDefinition {
     strictProps: RosterPublication.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RosterPublication';
-    description: 'A published crew roster snapshot containing all scheduled duties and assignments for a given period.';
+    description: 'A published crew roster snapshot for a given operational period, binding crew assignments to flight duties.';
     displayName: 'Roster Publication';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface RosterPublication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      scheduledDuties: $ObjectMetadata.Link<FlightDuty, true>;
+      coveredPairings: $ObjectMetadata.Link<CrewPairing, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,21 +175,27 @@ export interface RosterPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CoverageEnd'
+       *   display name: 'CanonicalTargetId'
        */
-      coverageEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoverageStart'
-       */
-      coverageStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectivePeriodEnd'
+       */
+      effectivePeriodEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectivePeriodStart'
+       */
+      effectivePeriodStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +223,15 @@ export interface RosterPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFinal'
+       *   display name: 'IsPublished'
        */
-      isFinal: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +241,9 @@ export interface RosterPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalCrewAssigned'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalCrewAssigned: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalDutiesScheduled'
-       */
-      totalDutiesScheduled: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

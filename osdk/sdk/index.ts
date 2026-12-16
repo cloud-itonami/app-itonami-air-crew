@@ -15,6 +15,8 @@ export {
   CrewPairing,
   DutyTimeLog,
   FlightDuty,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   QualificationRecord,
   RosterPublication,
 } from './ontology/objects.js';

@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-air-crew")
   (:iri-base "https://itonami.cloud/ns/air-crew-management#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :air-crew-management/CrewMember
     (:extends [:kotoba/Resource])
-    (:implements [:air-crew-management/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-crew-management/entityId)
-    (:required [:air-crew-management/entityId :air-crew-management/shimei :air-crew-management/shokugyoku :air-crew-management/kokuji :air-crew-management/rosterStatus :air-crew-management/qualificationExpiry :air-crew-management/fatigueScore])
-    (:invariant "For every FlightDuty assignment, the assigned CrewMember must hold a QualificationRecord with isCurrent=true matching the duty's required qu")
-    (:meaning "Enforces that only crew members with current qualifications may be assigned to duties requiring those qualifications."))
+    (:required [:air-crew-management/entityId :air-crew-management/crewName :air-crew-management/seniorityRank :air-crew-management/baseAirportCode :air-crew-management/isEligibleForDuty :air-crew-management/lastQualificationCheck])
+    (:invariant "A crew member cannot be assigned to a flight duty if any linked QualificationRecord has an expiryDate before the scheduledDeparture, or if c")
+    (:meaning "Pre-condition validator that blocks duty assignment when qualifications are expired or fatigue limits are exceeded."))
 
   (class :air-crew-management/FlightDuty
     (:extends [:kotoba/Resource])
-    (:implements [:air-crew-management/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-crew-management/entityId)
-    (:required [:air-crew-management/entityId :air-crew-management/pairingCode :air-crew-management/dutyStart :air-crew-management/dutyEnd :air-crew-management/plannedFlightHours :air-crew-management/actualFlightHours :air-crew-management/restPeriodHours])
-    (:invariant "For every CrewMember assigned to a new FlightDuty, fatigueScore must be below the maximum allowed threshold and cumulativeMonthlyHours must")
-    (:meaning "Prevents assignment of crew members whose cumulative fatigue score exceeds the regulatory limit."))
-
-  (class :air-crew-management/QualificationRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:air-crew-management/DomainGovernedArtifact])
-    (:primary-key :air-crew-management/entityId)
-    (:required [:air-crew-management/entityId :air-crew-management/shikakuMeisho :air-crew-management/issuingAuthority :air-crew-management/issueDate :air-crew-management/expiryDate :air-crew-management/recurrenceIntervalDays :air-crew-management/isCurrent])
-    (:invariant "For every CrewPairing, totalRestHours must be greater than or equal to the minimum rest required by the applicable regulatory framework for")
-    (:meaning "Validates that constructed pairings satisfy minimum rest period requirements between flight legs."))
-
-  (class :air-crew-management/CrewPairing
-    (:extends [:kotoba/Resource])
-    (:implements [:air-crew-management/DomainGovernedArtifact])
-    (:primary-key :air-crew-management/entityId)
-    (:required [:air-crew-management/entityId :air-crew-management/pairingId :air-crew-management/totalDutyHours :air-crew-management/totalRestHours :air-crew-management/maxLegs :air-crew-management/isCompliant :air-crew-management/constructionTimestamp])
-    (:invariant "For every RosterPublication where isFinal=true, no linked FlightDuty may be added, removed, or modified after the publicationDate.")
-    (:meaning "Ensures that once a roster publication is marked final, it cannot be modified."))
+    (:required [:air-crew-management/entityId :air-crew-management/flightNumber :air-crew-management/departureAirport :air-crew-management/arrivalAirport :air-crew-management/scheduledDeparture :air-crew-management/scheduledArrival :air-crew-management/isOperational])
+    (:invariant "A CrewPairing is compliant only if totalDutyHours does not exceed the maximum allowed for the pairing duration and restPeriodHours between c")
+    (:meaning "Invariant checker that validates constructed pairings against duty-hour and rest-period regulations."))
 
   (class :air-crew-management/DutyTimeLog
     (:extends [:kotoba/Resource])
-    (:implements [:air-crew-management/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-crew-management/entityId)
-    (:required [:air-crew-management/entityId :air-crew-management/logDate :air-crew-management/flightHours :air-crew-management/groundTimeHours :air-crew-management/cumulativeMonthlyHours :air-crew-management/isFatigueExceeded :air-crew-management/reportingStatus])
-    (:invariant "For every DutyTimeLog with reportingStatus=pending, the elapsed time since logDate must not exceed the maximum reporting window defined by t")
-    (:meaning "Guarantees that duty time logs are filed within the regulatory reporting window."))
+    (:required [:air-crew-management/entityId :air-crew-management/loggedHours :air-crew-management/restPeriodHours :air-crew-management/logTimestamp :air-crew-management/isFatigueExceeded])
+    (:invariant "Once a RosterPublication has isPublished set to true, no linked CrewPairing or FlightDuty may be modified without creating a new roster publ")
+    (:meaning "Governance gate that prevents modification of a published roster and binds the validation digest."))
+
+  (class :air-crew-management/QualificationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-crew-management/entityId)
+    (:required [:air-crew-management/entityId :air-crew-management/qualificationType :air-crew-management/issuedDate :air-crew-management/expiryDate :air-crew-management/isRenewalPending])
+    (:invariant "A QualificationRecord with isRenewalPending true must transition to a renewed state (new expiryDate set, isRenewalPending false) before its")
+    (:meaning "State machine governing the lifecycle of qualification renewals from pending through completion."))
+
+  (class :air-crew-management/CrewPairing
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :air-crew-management/entityId)
+    (:required [:air-crew-management/entityId :air-crew-management/pairingCode :air-crew-management/totalDutyHours :air-crew-management/isCompliant :air-crew-management/constructedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A constructed pairing of consecutive flight duties assigned to a single crew member within regulatory limits."))
 
   (class :air-crew-management/RosterPublication
     (:extends [:kotoba/Resource])
-    (:implements [:air-crew-management/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :air-crew-management/entityId)
-    (:required [:air-crew-management/entityId :air-crew-management/publicationDate :air-crew-management/coverageStart :air-crew-management/coverageEnd :air-crew-management/totalCrewAssigned :air-crew-management/totalDutiesScheduled :air-crew-management/isFinal])
+    (:required [:air-crew-management/entityId :air-crew-management/publicationDate :air-crew-management/effectivePeriodStart :air-crew-management/effectivePeriodEnd :air-crew-management/isPublished])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A published crew roster snapshot containing all scheduled duties and assignments for a given period."))
-
-  (relation :air-crew-management/crewMemberHasQualification
-    (:from :air-crew-management/CrewMember)
-    (:to :air-crew-management/QualificationRecord)
-    (:foreign-key :air-crew-management/entityId))
+    (:meaning "A published crew roster snapshot for a given operational period, binding crew assignments to flight duties."))
 
   (relation :air-crew-management/crewMemberAssignedToDuty
     (:from :air-crew-management/CrewMember)
     (:to :air-crew-management/FlightDuty)
     (:foreign-key :air-crew-management/entityId))
 
-  (relation :air-crew-management/flightDutyPartOfPairing
-    (:from :air-crew-management/FlightDuty)
-    (:to :air-crew-management/CrewPairing)
-    (:foreign-key :air-crew-management/entityId))
-
-  (relation :air-crew-management/crewMemberLoggedDutyTime
-    (:from :air-crew-management/CrewMember)
-    (:to :air-crew-management/DutyTimeLog)
-    (:foreign-key :air-crew-management/entityId))
-
-  (relation :air-crew-management/rosterPublicationContainsDuty
-    (:from :air-crew-management/RosterPublication)
+  (relation :air-crew-management/dutyTimeLoggedForDuty
+    (:from :air-crew-management/DutyTimeLog)
     (:to :air-crew-management/FlightDuty)
     (:foreign-key :air-crew-management/entityId))
 
-  (action :air-crew-management/publish-crew-roster
-    (:target :air-crew-management/RosterPublication)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a roster publication as final and distributes it to all assigned crew members."))
+  (relation :air-crew-management/qualificationHeldByCrewMember
+    (:from :air-crew-management/QualificationRecord)
+    (:to :air-crew-management/CrewMember)
+    (:foreign-key :air-crew-management/entityId))
 
-  (action :air-crew-management/build-crew-pairing
-    (:target :air-crew-management/CrewPairing)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Constructs a new pairing from consecutive flight duties and validates rest compliance."))
+  (relation :air-crew-management/pairingContainsDuties
+    (:from :air-crew-management/CrewPairing)
+    (:to :air-crew-management/FlightDuty)
+    (:foreign-key :air-crew-management/entityId))
 
-  (action :air-crew-management/track-qualification-renewal
-    (:target :air-crew-management/QualificationRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Updates the renewal status and schedules a reminder before qualification expiry."))
+  (relation :air-crew-management/rosterPublicationCoversPairings
+    (:from :air-crew-management/RosterPublication)
+    (:to :air-crew-management/CrewPairing)
+    (:foreign-key :air-crew-management/entityId))
 
-  (action :air-crew-management/log-duty-time
-    (:target :air-crew-management/DutyTimeLog)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records actual flight and ground hours for a completed duty period."))
+  (cross-relation :air-crew-management/airCrewManagementToRepositoryAnchor
+    (:from :air-crew-management/CrewMember)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :air-crew-management/repositoryAnchorId))
+
+  (cross-relation :air-crew-management/airCrewManagementToCanonicalParent
+    (:from :air-crew-management/CrewMember)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :air-crew-management/canonicalTargetId))
 
   (action :air-crew-management/assign-crew-to-duty
     (:target :air-crew-management/FlightDuty)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Assigns a qualified crew member to a flight duty, checking eligibility and fatigue limits."))
+    (:meaning "Assigns a qualified crew member to a specific flight duty, validating qualification currency and duty eligibility before assignment."))
+
+  (action :air-crew-management/build-crew-pairing
+    (:target :air-crew-management/CrewPairing)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Constructs a new crew pairing from consecutive flight duties, enforcing regulatory duty-hour and rest-period constraints."))
+
+  (action :air-crew-management/log-duty-time
+    (:target :air-crew-management/DutyTimeLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records actual duty hours for a flight duty, triggering fatigue-limit evaluation and cumulative tracking."))
+
+  (action :air-crew-management/publish-crew-roster
+    (:target :air-crew-management/RosterPublication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes and publishes a crew roster for an operational period, computing the validation digest and locking assignments."))
+
+  (action :air-crew-management/track-qualification-renewal
+    (:target :air-crew-management/QualificationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates or updates the renewal workflow for an expiring qualification, tracking status through to completion."))
 
 )

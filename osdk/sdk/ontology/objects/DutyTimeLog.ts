@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CrewMember } from './CrewMember.js';
+import type { FlightDuty } from './FlightDuty.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +17,38 @@ import type {
 
 export namespace DutyTimeLog {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cumulativeMonthlyHours'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flightHours'
     | 'governanceStatus'
-    | 'groundTimeHours'
     | 'isFatigueExceeded'
-    | 'logDate'
-    | 'reportingStatus'
+    | 'loggedHours'
+    | 'logTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'restPeriodHours'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly loggedBy: $SingleLinkAccessor<CrewMember>;
+    readonly loggedDuty: FlightDuty.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CumulativeMonthlyHours'
+     *   display name: 'CreatedAt'
      */
-    readonly cumulativeMonthlyHours: $PropType['double'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -69,21 +70,9 @@ export namespace DutyTimeLog {
     /**
      *   property status: active
      *
-     *   display name: 'FlightHours'
-     */
-    readonly flightHours: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GroundTimeHours'
-     */
-    readonly groundTimeHours: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +82,33 @@ export namespace DutyTimeLog {
     /**
      *   property status: active
      *
-     *   display name: 'LogDate'
+     *   display name: 'LoggedHours'
      */
-    readonly logDate: $PropType['timestamp'] | undefined;
+    readonly loggedHours: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReportingStatus'
+     *   display name: 'LogTimestamp'
      */
-    readonly reportingStatus: $PropType['string'] | undefined;
+    readonly logTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RestPeriodHours'
+     */
+    readonly restPeriodHours: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface DutyTimeLog extends $ObjectTypeDefinition {
     strictProps: DutyTimeLog.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DutyTimeLog';
-    description: 'A record of actual duty time for a crew member, used for fatigue monitoring and regulatory reporting.';
+    description: 'A record of actual duty hours flown or worked by a crew member, used for fatigue and regulatory compliance.';
     displayName: 'Duty Time Log';
     icon: {
       type: 'blueprint';
@@ -153,13 +160,13 @@ export interface DutyTimeLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      loggedBy: $ObjectMetadata.Link<CrewMember, false>;
+      loggedDuty: $ObjectMetadata.Link<FlightDuty, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +175,15 @@ export interface DutyTimeLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CumulativeMonthlyHours'
+       *   display name: 'CreatedAt'
        */
-      cumulativeMonthlyHours: $PropertyDef<'double', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,21 +205,9 @@ export interface DutyTimeLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlightHours'
-       */
-      flightHours: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GroundTimeHours'
-       */
-      groundTimeHours: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +217,33 @@ export interface DutyTimeLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LogDate'
+       *   display name: 'LoggedHours'
        */
-      logDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      loggedHours: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReportingStatus'
+       *   display name: 'LogTimestamp'
        */
-      reportingStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      logTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RestPeriodHours'
+       */
+      restPeriodHours: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

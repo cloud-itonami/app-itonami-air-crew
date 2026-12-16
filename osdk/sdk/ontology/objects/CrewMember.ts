@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { QualificationRecord } from './QualificationRecord.js';
 import type { FlightDuty } from './FlightDuty.js';
-import type { DutyTimeLog } from './DutyTimeLog.js';
+import type { QualificationRecord } from './QualificationRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +20,54 @@ import type {
 
 export namespace CrewMember {
   export type PropertyKeys =
+    | 'baseAirportCode'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'crewName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fatigueScore'
     | 'governanceStatus'
-    | 'kokuji'
-    | 'qualificationExpiry'
-    | 'rosterStatus'
-    | 'shimei'
-    | 'shokugyoku'
+    | 'isEligibleForDuty'
+    | 'lastQualificationCheck'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'seniorityRank'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly assignedDuties: FlightDuty.ObjectSet;
-    readonly dutyTimeLogs: DutyTimeLog.ObjectSet;
-    readonly qualificationRecords: QualificationRecord.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly qualificationRecords: $SingleLinkAccessor<QualificationRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'BaseAirportCode'
+     */
+    readonly baseAirportCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrewName'
+     */
+    readonly crewName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,45 +89,39 @@ export namespace CrewMember {
     /**
      *   property status: active
      *
-     *   display name: 'FatigueScore'
-     */
-    readonly fatigueScore: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Kokuji'
+     *   display name: 'IsEligibleForDuty'
      */
-    readonly kokuji: $PropType['string'] | undefined;
+    readonly isEligibleForDuty: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QualificationExpiry'
+     *   display name: 'LastQualificationCheck'
      */
-    readonly qualificationExpiry: $PropType['timestamp'] | undefined;
+    readonly lastQualificationCheck: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RosterStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly rosterStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Shimei'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shimei: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Shokugyoku'
+     *   display name: 'SeniorityRank'
      */
-    readonly shokugyoku: $PropType['string'] | undefined;
+    readonly seniorityRank: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +164,7 @@ export interface CrewMember extends $ObjectTypeDefinition {
     strictProps: CrewMember.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CrewMember';
-    description: 'An individual aircrew member registered in the roster system with qualifications, certifications, and scheduling eligibility.';
+    description: 'An individual aircrew member registered in the scheduling system, carrying qualifications, seniority, and duty eligibility.';
     displayName: 'Crew Member';
     icon: {
       type: 'blueprint';
@@ -157,15 +173,16 @@ export interface CrewMember extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       assignedDuties: $ObjectMetadata.Link<FlightDuty, true>;
-      dutyTimeLogs: $ObjectMetadata.Link<DutyTimeLog, true>;
-      qualificationRecords: $ObjectMetadata.Link<QualificationRecord, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      qualificationRecords: $ObjectMetadata.Link<QualificationRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +191,27 @@ export interface CrewMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BaseAirportCode'
+       */
+      baseAirportCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrewName'
+       */
+      crewName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,45 +233,39 @@ export interface CrewMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FatigueScore'
-       */
-      fatigueScore: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Kokuji'
+       *   display name: 'IsEligibleForDuty'
        */
-      kokuji: $PropertyDef<'string', 'nullable', 'single'>;
+      isEligibleForDuty: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QualificationExpiry'
+       *   display name: 'LastQualificationCheck'
        */
-      qualificationExpiry: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastQualificationCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RosterStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      rosterStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Shimei'
+       *   display name: 'RepositoryAnchorId'
        */
-      shimei: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Shokugyoku'
+       *   display name: 'SeniorityRank'
        */
-      shokugyoku: $PropertyDef<'string', 'nullable', 'single'>;
+      seniorityRank: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

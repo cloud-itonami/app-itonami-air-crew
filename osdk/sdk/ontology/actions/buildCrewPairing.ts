@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace buildCrewPairing {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    constructionTimestamp: {
-      displayName: 'ConstructionTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    constructedAt: {
+      displayName: 'ConstructedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -50,29 +56,29 @@ export namespace buildCrewPairing {
     isCompliant: {
       displayName: 'IsCompliant';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    maxLegs: {
-      displayName: 'MaxLegs';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    pairingId: {
-      displayName: 'PairingId';
+    pairingCode: {
+      displayName: 'PairingCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     totalDutyHours: {
       displayName: 'TotalDutyHours';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    totalRestHours: {
-      displayName: 'TotalRestHours';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -92,10 +98,12 @@ export namespace buildCrewPairing {
   };
 
   /**
-   * Constructs a new pairing from consecutive flight duties and validates rest compliance.
+   * Constructs a new crew pairing from consecutive flight duties, enforcing regulatory duty-hour and rest-period constraints.
    */
   export interface Params {
-    readonly constructionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly constructedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +115,15 @@ export namespace buildCrewPairing {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompliant?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCompliant: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly maxLegs?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pairingId: ActionParam.PrimitiveType<'string'>;
+    readonly pairingCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalDutyHours: ActionParam.PrimitiveType<'double'>;
-
-    readonly totalRestHours: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace buildCrewPairing {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Constructs a new pairing from consecutive flight duties and validates rest compliance.
+     * Constructs a new crew pairing from consecutive flight duties, enforcing regulatory duty-hour and rest-period constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: buildCrewPairing.Params,
@@ -140,30 +148,31 @@ export namespace buildCrewPairing {
 }
 
 /**
- * Constructs a new pairing from consecutive flight duties and validates rest compliance.
+ * Constructs a new crew pairing from consecutive flight duties, enforcing regulatory duty-hour and rest-period constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [constructionTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [constructedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompliant]
- * @param {ActionParam.PrimitiveType<"integer">} [maxLegs]
- * @param {ActionParam.PrimitiveType<"string">} pairingId
+ * @param {ActionParam.PrimitiveType<"boolean">} isCompliant
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pairingCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} totalDutyHours
- * @param {ActionParam.PrimitiveType<"double">} totalRestHours
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface buildCrewPairing extends ActionDefinition<buildCrewPairing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'buildCrewPairing';
-    description: 'Constructs a new pairing from consecutive flight duties and validates rest compliance.';
+    description: 'Constructs a new crew pairing from consecutive flight duties, enforcing regulatory duty-hour and rest-period constraints.';
     displayName: 'Build Crew Pairing';
     modifiedEntities: {
       CrewPairing: {

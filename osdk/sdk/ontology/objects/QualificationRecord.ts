@@ -17,25 +17,32 @@ import type {
 
 export namespace QualificationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expiryDate'
     | 'governanceStatus'
-    | 'isCurrent'
-    | 'issueDate'
-    | 'issuingAuthority'
-    | 'recurrenceIntervalDays'
-    | 'shikakuMeisho'
+    | 'isRenewalPending'
+    | 'issuedDate'
+    | 'ontologyVerificationState'
+    | 'qualificationType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly holder: $SingleLinkAccessor<CrewMember>;
+    readonly heldByCrewMember: CrewMember.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +82,33 @@ export namespace QualificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrent'
+     *   display name: 'IsRenewalPending'
      */
-    readonly isCurrent: $PropType['boolean'] | undefined;
+    readonly isRenewalPending: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssueDate'
+     *   display name: 'IssuedDate'
      */
-    readonly issueDate: $PropType['timestamp'] | undefined;
+    readonly issuedDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuingAuthority'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly issuingAuthority: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecurrenceIntervalDays'
+     *   display name: 'QualificationType'
      */
-    readonly recurrenceIntervalDays: $PropType['integer'] | undefined;
+    readonly qualificationType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShikakuMeisho'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shikakuMeisho: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +151,7 @@ export interface QualificationRecord extends $ObjectTypeDefinition {
     strictProps: QualificationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'QualificationRecord';
-    description: 'A certification or rating held by a crew member, tracked for currency, renewal, and regulatory compliance.';
+    description: 'A certification or rating held by a crew member, with expiry tracking and renewal status.';
     displayName: 'Qualification Record';
     icon: {
       type: 'blueprint';
@@ -153,18 +160,24 @@ export interface QualificationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      holder: $ObjectMetadata.Link<CrewMember, false>;
+      heldByCrewMember: $ObjectMetadata.Link<CrewMember, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +217,33 @@ export interface QualificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrent'
+       *   display name: 'IsRenewalPending'
        */
-      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRenewalPending: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssueDate'
+       *   display name: 'IssuedDate'
        */
-      issueDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      issuedDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuingAuthority'
+       *   display name: 'OntologyVerificationState'
        */
-      issuingAuthority: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecurrenceIntervalDays'
+       *   display name: 'QualificationType'
        */
-      recurrenceIntervalDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      qualificationType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShikakuMeisho'
+       *   display name: 'RepositoryAnchorId'
        */
-      shikakuMeisho: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

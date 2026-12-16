@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FlightDuty } from './FlightDuty.js';
+import type { RosterPublication } from './RosterPublication.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +18,39 @@ import type {
 
 export namespace CrewPairing {
   export type PropertyKeys =
-    | 'constructionTimestamp'
+    | 'canonicalTargetId'
+    | 'constructedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isCompliant'
-    | 'maxLegs'
-    | 'pairingId'
+    | 'ontologyVerificationState'
+    | 'pairingCode'
+    | 'repositoryAnchorId'
     | 'totalDutyHours'
-    | 'totalRestHours'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentPairing: $SingleLinkAccessor<FlightDuty>;
+    readonly coveringPublication: $SingleLinkAccessor<RosterPublication>;
+    readonly pairingDuties: FlightDuty.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConstructionTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly constructionTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConstructedAt'
+     */
+    readonly constructedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +90,27 @@ export namespace CrewPairing {
     /**
      *   property status: active
      *
-     *   display name: 'MaxLegs'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxLegs: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PairingId'
+     *   display name: 'PairingCode'
      */
-    readonly pairingId: $PropType['string'] | undefined;
+    readonly pairingCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TotalDutyHours'
      */
     readonly totalDutyHours: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalRestHours'
-     */
-    readonly totalRestHours: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +153,7 @@ export interface CrewPairing extends $ObjectTypeDefinition {
     strictProps: CrewPairing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CrewPairing';
-    description: 'A constructed pairing of consecutive flight duties assigned to a single crew member, validated against rest and duty-time regulations.';
+    description: 'A constructed pairing of consecutive flight duties assigned to a single crew member within regulatory limits.';
     displayName: 'Crew Pairing';
     icon: {
       type: 'blueprint';
@@ -153,13 +162,14 @@ export interface CrewPairing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentPairing: $ObjectMetadata.Link<FlightDuty, false>;
+      coveringPublication: $ObjectMetadata.Link<RosterPublication, false>;
+      pairingDuties: $ObjectMetadata.Link<FlightDuty, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,9 +178,15 @@ export interface CrewPairing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConstructionTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      constructionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConstructedAt'
+       */
+      constructedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +226,27 @@ export interface CrewPairing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxLegs'
+       *   display name: 'OntologyVerificationState'
        */
-      maxLegs: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PairingId'
+       *   display name: 'PairingCode'
        */
-      pairingId: $PropertyDef<'string', 'nullable', 'single'>;
+      pairingCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TotalDutyHours'
        */
       totalDutyHours: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalRestHours'
-       */
-      totalRestHours: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

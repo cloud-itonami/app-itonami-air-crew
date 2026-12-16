@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace trackQualificationRenewal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -38,7 +44,7 @@ export namespace trackQualificationRenewal {
     expiryDate: {
       displayName: 'ExpiryDate';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     governanceStatus: {
@@ -47,34 +53,34 @@ export namespace trackQualificationRenewal {
       nullable: false;
       type: 'string';
     };
-    isCurrent: {
-      displayName: 'IsCurrent';
+    isRenewalPending: {
+      displayName: 'IsRenewalPending';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    issueDate: {
-      displayName: 'IssueDate';
+    issuedDate: {
+      displayName: 'IssuedDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    issuingAuthority: {
-      displayName: 'IssuingAuthority';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    qualificationType: {
+      displayName: 'QualificationType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recurrenceIntervalDays: {
-      displayName: 'RecurrenceIntervalDays';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    shikakuMeisho: {
-      displayName: 'ShikakuMeisho';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,9 +98,11 @@ export namespace trackQualificationRenewal {
   };
 
   /**
-   * Updates the renewal status and schedules a reminder before qualification expiry.
+   * Initiates or updates the renewal workflow for an expiring qualification, tracking status through to completion.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,19 +111,19 @@ export namespace trackQualificationRenewal {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiryDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly expiryDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCurrent?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRenewalPending?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly issueDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly issuedDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly issuingAuthority: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recurrenceIntervalDays?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly qualificationType: ActionParam.PrimitiveType<'string'>;
 
-    readonly shikakuMeisho: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace trackQualificationRenewal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates the renewal status and schedules a reminder before qualification expiry.
+     * Initiates or updates the renewal workflow for an expiring qualification, tracking status through to completion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: trackQualificationRenewal.Params,
@@ -140,30 +148,31 @@ export namespace trackQualificationRenewal {
 }
 
 /**
- * Updates the renewal status and schedules a reminder before qualification expiry.
+ * Initiates or updates the renewal workflow for an expiring qualification, tracking status through to completion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiryDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiryDate
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCurrent]
- * @param {ActionParam.PrimitiveType<"timestamp">} issueDate
- * @param {ActionParam.PrimitiveType<"string">} issuingAuthority
- * @param {ActionParam.PrimitiveType<"integer">} [recurrenceIntervalDays]
- * @param {ActionParam.PrimitiveType<"string">} shikakuMeisho
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRenewalPending]
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} qualificationType
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface trackQualificationRenewal extends ActionDefinition<trackQualificationRenewal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'trackQualificationRenewal';
-    description: 'Updates the renewal status and schedules a reminder before qualification expiry.';
+    description: 'Initiates or updates the renewal workflow for an expiring qualification, tracking status through to completion.';
     displayName: 'Track Qualification Renewal';
     modifiedEntities: {
       QualificationRecord: {
