@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace logDutyTime {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    cumulativeMonthlyHours: {
-      displayName: 'CumulativeMonthlyHours';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,23 +41,11 @@ export namespace logDutyTime {
       nullable: false;
       type: 'string';
     };
-    flightHours: {
-      displayName: 'FlightHours';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    groundTimeHours: {
-      displayName: 'GroundTimeHours';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     isFatigueExceeded: {
       displayName: 'IsFatigueExceeded';
@@ -65,17 +53,35 @@ export namespace logDutyTime {
       nullable: true;
       type: 'boolean';
     };
-    logDate: {
-      displayName: 'LogDate';
+    loggedHours: {
+      displayName: 'LoggedHours';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    logTimestamp: {
+      displayName: 'LogTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    reportingStatus: {
-      displayName: 'ReportingStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    restPeriodHours: {
+      displayName: 'RestPeriodHours';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +98,12 @@ export namespace logDutyTime {
   };
 
   /**
-   * Records actual flight and ground hours for a completed duty period.
+   * Records actual duty hours for a flight duty, triggering fatigue-limit evaluation and cumulative tracking.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cumulativeMonthlyHours?: ActionParam.PrimitiveType<'double'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,17 +111,19 @@ export namespace logDutyTime {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly flightHours: ActionParam.PrimitiveType<'double'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly groundTimeHours: ActionParam.PrimitiveType<'double'>;
 
     readonly isFatigueExceeded?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly logDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly loggedHours: ActionParam.PrimitiveType<'double'>;
 
-    readonly reportingStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly logTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly restPeriodHours: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace logDutyTime {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records actual flight and ground hours for a completed duty period.
+     * Records actual duty hours for a flight duty, triggering fatigue-limit evaluation and cumulative tracking.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: logDutyTime.Params,
@@ -140,30 +148,31 @@ export namespace logDutyTime {
 }
 
 /**
- * Records actual flight and ground hours for a completed duty period.
+ * Records actual duty hours for a flight duty, triggering fatigue-limit evaluation and cumulative tracking.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [cumulativeMonthlyHours]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} flightHours
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} groundTimeHours
  * @param {ActionParam.PrimitiveType<"boolean">} [isFatigueExceeded]
- * @param {ActionParam.PrimitiveType<"timestamp">} logDate
- * @param {ActionParam.PrimitiveType<"string">} [reportingStatus]
+ * @param {ActionParam.PrimitiveType<"double">} loggedHours
+ * @param {ActionParam.PrimitiveType<"timestamp">} logTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} restPeriodHours
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface logDutyTime extends ActionDefinition<logDutyTime.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'logDutyTime';
-    description: 'Records actual flight and ground hours for a completed duty period.';
+    description: 'Records actual duty hours for a flight duty, triggering fatigue-limit evaluation and cumulative tracking.';
     displayName: 'Log Duty Time';
     modifiedEntities: {
       DutyTimeLog: {

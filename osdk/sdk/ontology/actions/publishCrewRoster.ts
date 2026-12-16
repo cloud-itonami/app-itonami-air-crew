@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishCrewRoster {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    coverageEnd: {
-      displayName: 'CoverageEnd';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    coverageStart: {
-      displayName: 'CoverageStart';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    effectivePeriodEnd: {
+      displayName: 'EffectivePeriodEnd';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    effectivePeriodStart: {
+      displayName: 'EffectivePeriodStart';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,11 +59,17 @@ export namespace publishCrewRoster {
       nullable: false;
       type: 'string';
     };
-    isFinal: {
-      displayName: 'IsFinal';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     publicationDate: {
       displayName: 'PublicationDate';
@@ -65,17 +77,11 @@ export namespace publishCrewRoster {
       nullable: false;
       type: 'timestamp';
     };
-    totalCrewAssigned: {
-      displayName: 'TotalCrewAssigned';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    totalDutiesScheduled: {
-      displayName: 'TotalDutiesScheduled';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +98,16 @@ export namespace publishCrewRoster {
   };
 
   /**
-   * Marks a roster publication as final and distributes it to all assigned crew members.
+   * Finalizes and publishes a crew roster for an operational period, computing the validation digest and locking assignments.
    */
   export interface Params {
-    readonly coverageEnd: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly coverageStart: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly effectivePeriodEnd: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly effectivePeriodStart: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,13 +117,13 @@ export namespace publishCrewRoster {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFinal?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly publicationDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly totalCrewAssigned?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly totalDutiesScheduled?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace publishCrewRoster {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a roster publication as final and distributes it to all assigned crew members.
+     * Finalizes and publishes a crew roster for an operational period, computing the validation digest and locking assignments.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishCrewRoster.Params,
@@ -140,30 +148,31 @@ export namespace publishCrewRoster {
 }
 
 /**
- * Marks a roster publication as final and distributes it to all assigned crew members.
+ * Finalizes and publishes a crew roster for an operational period, computing the validation digest and locking assignments.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} coverageEnd
- * @param {ActionParam.PrimitiveType<"timestamp">} coverageStart
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} effectivePeriodEnd
+ * @param {ActionParam.PrimitiveType<"timestamp">} effectivePeriodStart
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFinal]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} publicationDate
- * @param {ActionParam.PrimitiveType<"integer">} [totalCrewAssigned]
- * @param {ActionParam.PrimitiveType<"integer">} [totalDutiesScheduled]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishCrewRoster extends ActionDefinition<publishCrewRoster.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishCrewRoster';
-    description: 'Marks a roster publication as final and distributes it to all assigned crew members.';
+    description: 'Finalizes and publishes a crew roster for an operational period, computing the validation digest and locking assignments.';
     displayName: 'Publish Crew Roster';
     modifiedEntities: {
       RosterPublication: {

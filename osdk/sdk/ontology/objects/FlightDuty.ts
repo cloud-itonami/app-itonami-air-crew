@@ -2,8 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CrewMember } from './CrewMember.js';
+import type { DutyTimeLog } from './DutyTimeLog.js';
 import type { CrewPairing } from './CrewPairing.js';
-import type { RosterPublication } from './RosterPublication.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +19,42 @@ import type {
 
 export namespace FlightDuty {
   export type PropertyKeys =
-    | 'actualFlightHours'
+    | 'arrivalAirport'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dutyEnd'
-    | 'dutyStart'
+    | 'departureAirport'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'flightNumber'
     | 'governanceStatus'
-    | 'pairingCode'
-    | 'plannedFlightHours'
-    | 'restPeriodHours'
+    | 'isOperational'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'scheduledArrival'
+    | 'scheduledDeparture'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedCrew: $SingleLinkAccessor<CrewMember>;
-    readonly containingPublication: $SingleLinkAccessor<RosterPublication>;
-    readonly pairingDuties: CrewPairing.ObjectSet;
+    readonly assignedCrewMembers: $SingleLinkAccessor<CrewMember>;
+    readonly containingPairings: $SingleLinkAccessor<CrewPairing>;
+    readonly dutyTimeLogs: $SingleLinkAccessor<DutyTimeLog>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActualFlightHours'
+     *   display name: 'ArrivalAirport'
      */
-    readonly actualFlightHours: $PropType['double'] | undefined;
+    readonly arrivalAirport: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +64,9 @@ export namespace FlightDuty {
     /**
      *   property status: active
      *
-     *   display name: 'DutyEnd'
+     *   display name: 'DepartureAirport'
      */
-    readonly dutyEnd: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DutyStart'
-     */
-    readonly dutyStart: $PropType['timestamp'] | undefined;
+    readonly departureAirport: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,27 +88,45 @@ export namespace FlightDuty {
     /**
      *   property status: active
      *
+     *   display name: 'FlightNumber'
+     */
+    readonly flightNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PairingCode'
+     *   display name: 'IsOperational'
      */
-    readonly pairingCode: $PropType['string'] | undefined;
+    readonly isOperational: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlannedFlightHours'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly plannedFlightHours: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RestPeriodHours'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly restPeriodHours: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScheduledArrival'
+     */
+    readonly scheduledArrival: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScheduledDeparture'
+     */
+    readonly scheduledDeparture: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +169,7 @@ export interface FlightDuty extends $ObjectTypeDefinition {
     strictProps: FlightDuty.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FlightDuty';
-    description: 'A scheduled duty period assigned to one or more crew members, encompassing flight segments, ground time, and rest requirements.';
+    description: 'A scheduled flight duty assignment linking a crew member to a specific flight or operational task.';
     displayName: 'Flight Duty';
     icon: {
       type: 'blueprint';
@@ -157,15 +178,15 @@ export interface FlightDuty extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedCrew: $ObjectMetadata.Link<CrewMember, false>;
-      containingPublication: $ObjectMetadata.Link<RosterPublication, false>;
-      pairingDuties: $ObjectMetadata.Link<CrewPairing, true>;
+      assignedCrewMembers: $ObjectMetadata.Link<CrewMember, false>;
+      containingPairings: $ObjectMetadata.Link<CrewPairing, false>;
+      dutyTimeLogs: $ObjectMetadata.Link<DutyTimeLog, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +195,15 @@ export interface FlightDuty extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActualFlightHours'
+       *   display name: 'ArrivalAirport'
        */
-      actualFlightHours: $PropertyDef<'double', 'nullable', 'single'>;
+      arrivalAirport: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +213,9 @@ export interface FlightDuty extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DutyEnd'
+       *   display name: 'DepartureAirport'
        */
-      dutyEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DutyStart'
-       */
-      dutyStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      departureAirport: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +237,45 @@ export interface FlightDuty extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FlightNumber'
+       */
+      flightNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PairingCode'
+       *   display name: 'IsOperational'
        */
-      pairingCode: $PropertyDef<'string', 'nullable', 'single'>;
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlannedFlightHours'
+       *   display name: 'OntologyVerificationState'
        */
-      plannedFlightHours: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RestPeriodHours'
+       *   display name: 'RepositoryAnchorId'
        */
-      restPeriodHours: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScheduledArrival'
+       */
+      scheduledArrival: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScheduledDeparture'
+       */
+      scheduledDeparture: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

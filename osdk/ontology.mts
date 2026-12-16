@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-air-crew under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,24 @@ export const objCrewMember = defineObject({
   apiName: "CrewMember",
   displayName: "Crew Member",
   pluralDisplayName: "Crew Members",
-  description: "An individual aircrew member registered in the roster system with qualifications, certifications, and scheduling eligibility.",
+  description: "An individual aircrew member registered in the scheduling system, carrying qualifications, seniority, and duty eligibility.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    shimei: str(),
-    shokugyoku: str(),
-    kokuji: str(),
-    rosterStatus: str(),
-    qualificationExpiry: ts(),
-    fatigueScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crewName: str(),
+    seniorityRank: str(),
+    baseAirportCode: str(),
+    isEligibleForDuty: bool(),
+    lastQualificationCheck: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,72 +155,25 @@ export const objFlightDuty = defineObject({
   apiName: "FlightDuty",
   displayName: "Flight Duty",
   pluralDisplayName: "Flight Dutys",
-  description: "A scheduled duty period assigned to one or more crew members, encompassing flight segments, ground time, and rest requirements.",
+  description: "A scheduled flight duty assignment linking a crew member to a specific flight or operational task.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    pairingCode: str(),
-    dutyStart: ts(),
-    dutyEnd: ts(),
-    plannedFlightHours: dbl(),
-    actualFlightHours: dbl(),
-    restPeriodHours: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objQualificationRecord = defineObject({
-  apiName: "QualificationRecord",
-  displayName: "Qualification Record",
-  pluralDisplayName: "Qualification Records",
-  description: "A certification or rating held by a crew member, tracked for currency, renewal, and regulatory compliance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    shikakuMeisho: str(),
-    issuingAuthority: str(),
-    issueDate: ts(),
-    expiryDate: ts(),
-    recurrenceIntervalDays: int(),
-    isCurrent: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCrewPairing = defineObject({
-  apiName: "CrewPairing",
-  displayName: "Crew Pairing",
-  pluralDisplayName: "Crew Pairings",
-  description: "A constructed pairing of consecutive flight duties assigned to a single crew member, validated against rest and duty-time regulations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    pairingId: str(),
-    totalDutyHours: dbl(),
-    totalRestHours: dbl(),
-    maxLegs: int(),
-    isCompliant: bool(),
-    constructionTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    flightNumber: str(),
+    departureAirport: str(),
+    arrivalAirport: str(),
+    scheduledDeparture: ts(),
+    scheduledArrival: ts(),
+    isOperational: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,22 +183,75 @@ export const objDutyTimeLog = defineObject({
   apiName: "DutyTimeLog",
   displayName: "Duty Time Log",
   pluralDisplayName: "Duty Time Logs",
-  description: "A record of actual duty time for a crew member, used for fatigue monitoring and regulatory reporting.",
+  description: "A record of actual duty hours flown or worked by a crew member, used for fatigue and regulatory compliance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    logDate: ts(),
-    flightHours: dbl(),
-    groundTimeHours: dbl(),
-    cumulativeMonthlyHours: dbl(),
+    loggedHours: dbl(),
+    restPeriodHours: dbl(),
+    logTimestamp: ts(),
     isFatigueExceeded: bool(),
-    reportingStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objQualificationRecord = defineObject({
+  apiName: "QualificationRecord",
+  displayName: "Qualification Record",
+  pluralDisplayName: "Qualification Records",
+  description: "A certification or rating held by a crew member, with expiry tracking and renewal status.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    qualificationType: str(),
+    issuedDate: ts(),
+    expiryDate: ts(),
+    isRenewalPending: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCrewPairing = defineObject({
+  apiName: "CrewPairing",
+  displayName: "Crew Pairing",
+  pluralDisplayName: "Crew Pairings",
+  description: "A constructed pairing of consecutive flight duties assigned to a single crew member within regulatory limits.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    pairingCode: str(),
+    totalDutyHours: dbl(),
+    isCompliant: bool(),
+    constructedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -209,48 +261,26 @@ export const objRosterPublication = defineObject({
   apiName: "RosterPublication",
   displayName: "Roster Publication",
   pluralDisplayName: "Roster Publications",
-  description: "A published crew roster snapshot containing all scheduled duties and assignments for a given period.",
+  description: "A published crew roster snapshot for a given operational period, binding crew assignments to flight duties.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     publicationDate: ts(),
-    coverageStart: ts(),
-    coverageEnd: ts(),
-    totalCrewAssigned: int(),
-    totalDutiesScheduled: int(),
-    isFinal: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    effectivePeriodStart: ts(),
+    effectivePeriodEnd: ts(),
+    isPublished: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
-});
-
-export const linkCrewMemberHasQualification = defineLink({
-  apiName: "crewMemberHasQualification",
-  one: {
-    object: objCrewMember,
-    metadata: {
-      apiName: "qualificationRecords",
-      displayName: "qualificationRecords",
-      pluralDisplayName: "qualificationRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objQualificationRecord,
-    metadata: {
-      apiName: "holder",
-      displayName: "holder",
-      pluralDisplayName: "holder",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
 export const linkCrewMemberAssignedToDuty = defineLink({
@@ -267,19 +297,65 @@ export const linkCrewMemberAssignedToDuty = defineLink({
   toMany: {
     object: objFlightDuty,
     metadata: {
-      apiName: "assignedCrew",
-      displayName: "assignedCrew",
-      pluralDisplayName: "assignedCrew",
+      apiName: "assignedCrewMembers",
+      displayName: "assignedCrewMembers",
+      pluralDisplayName: "assignedCrewMembers",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFlightDutyPartOfPairing = defineLink({
-  apiName: "flightDutyPartOfPairing",
+export const linkDutyTimeLoggedForDuty = defineLink({
+  apiName: "dutyTimeLoggedForDuty",
   one: {
+    object: objDutyTimeLog,
+    metadata: {
+      apiName: "loggedDuty",
+      displayName: "loggedDuty",
+      pluralDisplayName: "loggedDuty",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objFlightDuty,
+    metadata: {
+      apiName: "dutyTimeLogs",
+      displayName: "dutyTimeLogs",
+      pluralDisplayName: "dutyTimeLogs",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkQualificationHeldByCrewMember = defineLink({
+  apiName: "qualificationHeldByCrewMember",
+  one: {
+    object: objQualificationRecord,
+    metadata: {
+      apiName: "heldByCrewMember",
+      displayName: "heldByCrewMember",
+      pluralDisplayName: "heldByCrewMember",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCrewMember,
+    metadata: {
+      apiName: "qualificationRecords",
+      displayName: "qualificationRecords",
+      pluralDisplayName: "qualificationRecords",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPairingContainsDuties = defineLink({
+  apiName: "pairingContainsDuties",
+  one: {
+    object: objCrewPairing,
     metadata: {
       apiName: "pairingDuties",
       displayName: "pairingDuties",
@@ -288,74 +364,97 @@ export const linkFlightDutyPartOfPairing = defineLink({
     },
   },
   toMany: {
-    object: objCrewPairing,
+    object: objFlightDuty,
     metadata: {
-      apiName: "parentPairing",
-      displayName: "parentPairing",
-      pluralDisplayName: "parentPairing",
+      apiName: "containingPairings",
+      displayName: "containingPairings",
+      pluralDisplayName: "containingPairings",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCrewMemberLoggedDutyTime = defineLink({
-  apiName: "crewMemberLoggedDutyTime",
-  one: {
-    object: objCrewMember,
-    metadata: {
-      apiName: "dutyTimeLogs",
-      displayName: "dutyTimeLogs",
-      pluralDisplayName: "dutyTimeLogs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDutyTimeLog,
-    metadata: {
-      apiName: "loggedBy",
-      displayName: "loggedBy",
-      pluralDisplayName: "loggedBy",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRosterPublicationContainsDuty = defineLink({
-  apiName: "rosterPublicationContainsDuty",
+export const linkRosterPublicationCoversPairings = defineLink({
+  apiName: "rosterPublicationCoversPairings",
   one: {
     object: objRosterPublication,
     metadata: {
-      apiName: "scheduledDuties",
-      displayName: "scheduledDuties",
-      pluralDisplayName: "scheduledDuties",
+      apiName: "coveredPairings",
+      displayName: "coveredPairings",
+      pluralDisplayName: "coveredPairings",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFlightDuty,
+    object: objCrewPairing,
     metadata: {
-      apiName: "containingPublication",
-      displayName: "containingPublication",
-      pluralDisplayName: "containingPublication",
+      apiName: "coveringPublication",
+      displayName: "coveringPublication",
+      pluralDisplayName: "coveringPublication",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionPublishCrewRoster = defineCreateObjectAction({
-  objectType: objRosterPublication,
-  apiName: "publish-crew-roster",
-  displayName: "Publish Crew Roster",
-  description: "Marks a roster publication as final and distributes it to all assigned crew members.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "airCrewManagementToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "airCrewManagementGovernedRecords",
+      displayName: "airCrewManagementGovernedRecords",
+      pluralDisplayName: "airCrewManagementGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCrewMember,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "airCrewManagementToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "airCrewManagementDomainItems",
+      displayName: "airCrewManagementDomainItems",
+      pluralDisplayName: "airCrewManagementDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCrewMember,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionAssignCrewToDuty = defineCreateObjectAction({
+  objectType: objFlightDuty,
+  apiName: "assign-crew-to-duty",
+  displayName: "Assign Crew to Duty",
+  description: "Assigns a qualified crew member to a specific flight duty, validating qualification currency and duty eligibility before assignment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    publicationDate: reqTs(),
-    coverageStart: reqTs(),
-    coverageEnd: reqTs(),
+    flightNumber: reqStr(),
+    departureAirport: reqStr(),
+    arrivalAirport: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -368,32 +467,13 @@ export const actionBuildCrewPairing = defineCreateObjectAction({
   objectType: objCrewPairing,
   apiName: "build-crew-pairing",
   displayName: "Build Crew Pairing",
-  description: "Constructs a new pairing from consecutive flight duties and validates rest compliance.",
+  description: "Constructs a new crew pairing from consecutive flight duties, enforcing regulatory duty-hour and rest-period constraints.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    pairingId: reqStr(),
+    pairingCode: reqStr(),
     totalDutyHours: reqDbl(),
-    totalRestHours: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionTrackQualificationRenewal = defineCreateObjectAction({
-  objectType: objQualificationRecord,
-  apiName: "track-qualification-renewal",
-  displayName: "Track Qualification Renewal",
-  description: "Updates the renewal status and schedules a reminder before qualification expiry.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    shikakuMeisho: reqStr(),
-    issuingAuthority: reqStr(),
-    issueDate: reqTs(),
+    isCompliant: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,13 +486,13 @@ export const actionLogDutyTime = defineCreateObjectAction({
   objectType: objDutyTimeLog,
   apiName: "log-duty-time",
   displayName: "Log Duty Time",
-  description: "Records actual flight and ground hours for a completed duty period.",
+  description: "Records actual duty hours for a flight duty, triggering fatigue-limit evaluation and cumulative tracking.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    logDate: reqTs(),
-    flightHours: reqDbl(),
-    groundTimeHours: reqDbl(),
+    loggedHours: reqDbl(),
+    restPeriodHours: reqDbl(),
+    logTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,17 +501,36 @@ export const actionLogDutyTime = defineCreateObjectAction({
   },
 });
 
-export const actionAssignCrewToDuty = defineCreateObjectAction({
-  objectType: objFlightDuty,
-  apiName: "assign-crew-to-duty",
-  displayName: "Assign Crew to Duty",
-  description: "Assigns a qualified crew member to a flight duty, checking eligibility and fatigue limits.",
+export const actionPublishCrewRoster = defineCreateObjectAction({
+  objectType: objRosterPublication,
+  apiName: "publish-crew-roster",
+  displayName: "Publish Crew Roster",
+  description: "Finalizes and publishes a crew roster for an operational period, computing the validation digest and locking assignments.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    pairingCode: reqStr(),
-    dutyStart: reqTs(),
-    dutyEnd: reqTs(),
+    publicationDate: reqTs(),
+    effectivePeriodStart: reqTs(),
+    effectivePeriodEnd: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionTrackQualificationRenewal = defineCreateObjectAction({
+  objectType: objQualificationRecord,
+  apiName: "track-qualification-renewal",
+  displayName: "Track Qualification Renewal",
+  description: "Initiates or updates the renewal workflow for an expiring qualification, tracking status through to completion.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    qualificationType: reqStr(),
+    issuedDate: reqTs(),
+    expiryDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
